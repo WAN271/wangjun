@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 核心适配标签：解决手机/微信缩放、样式问题 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- 微信浏览器专用适配 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="format-detection" content="telephone=no">
+    <title>整蛊页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* 禁止微信/手机端长按选中文字/图片 */
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            background: #e0e0e0;
+            font-family: "Microsoft Yahei", "PingFang SC", sans-serif;
+            min-height: 100vh;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* 解决手机端滚动问题 */
+            overflow-x: hidden;
+        }
+
+        /* 顶部标题：响应式字号 */
+        .top-title {
+            font-size: clamp(18px, 5vw, 24px); /* 手机18px，电脑最大24px */
+            font-weight: bold;
+            margin: 15px 0 30px 0;
+            color: #333;
+            text-align: center;
+        }
+
+        /* 旋转容器：响应式大小，适配不同屏幕 */
+        .rotate-container {
+            position: relative;
+            /* 宽度随屏幕变，最大320px，最小200px */
+            width: clamp(200px, 60vw, 320px);
+            height: clamp(200px, 60vw, 320px);
+            margin-bottom: 30px;
+            /* 保证容器居中，兼容所有设备 */
+            flex-shrink: 0;
+        }
+
+        /* 旋转的图片：适配不同容器大小 */
+        .rotating-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* 替换为你提供的图片链接 */
+            background-image: url('https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/8749a90a40504c2e8788810b41ec9875.jpg~tplv-a9rns2rl98-image.png?lk3s=8e244e95&rcl=2026021623292649A74A2D9DE6B145F842&rrcfp=dafada99&x-expires=2087479766&x-signature=ls6b51QNM%2B0LK7mPh13cRQRymhs%3D');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            /* 旋转动画：硬件加速，手机端更流畅 */
+            animation: rotate 10s linear infinite;
+            z-index: -1;
+            /* 解决微信端图片模糊问题 */
+            transform: translateZ(0);
+        }
+
+        /* 顶层文字：响应式字号，绝对居中 */
+        .center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            /* 文字大小随屏幕适配 */
+            font-size: clamp(16px, 4vw, 28px);
+            font-weight: bold;
+            line-height: 1.5;
+            background: linear-gradient(to right, #ffd700, #32cd32);
+            -webkit-background-clip: text;
+            color: transparent;
+            z-index: 1;
+            /* 文字描边：保证手机/微信端可读性 */
+            text-shadow: 0 0 2px #000;
+            /* 禁止文字换行溢出 */
+            white-space: pre-line;
+            word-break: break-all;
+            padding: 0 10px;
+        }
+
+        /* 旋转动画：兼容所有浏览器（包括微信内置浏览器） */
+        @keyframes rotate {
+            from { transform: rotate(0deg) translateZ(0); }
+            to { transform: rotate(360deg) translateZ(0); }
+        }
+
+        /* 系统提示框：响应式宽度，适配手机/电脑 */
+        .system-tip {
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: #f5f5f5;
+            overflow: hidden;
+            /* 微信端圆角适配 */
+            -webkit-border-radius: 8px;
+        }
+
+        .tip-header {
+            background: #e0e0e0;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: clamp(12px, 3vw, 14px);
+            color: #333;
+        }
+
+        .close-btn {
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            text-align: center;
+            border-radius: 50%;
+            background: #ccc;
+            color: #666;
+            cursor: pointer;
+            font-size: 12px;
+            /* 解决手机端点击高亮 */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tip-content {
+            padding: 15px 12px;
+            font-size: clamp(14px, 3vw, 16px);
+            color: #333;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.5;
+        }
+
+        .warning-icon {
+            font-size: clamp(16px, 3vw, 20px);
+            color: #ff4500;
+            margin-top: 2px;
+        }
+
+        /* 电脑端hover效果（手机端自动忽略） */
+        @media (min-width: 768px) {
+            .close-btn:hover {
+                background: #999;
+                color: #fff;
+            }
+        }
+
+        /* 解决微信端底部空白问题 */
+        @media (max-width: 767px) {
+            body {
+                padding-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-title">新年快乐</div>
+
+    <div class="rotate-container">
+        <div class="rotating-img"></div>
+        <div class="center-text">
+            新年第一课不要<br>点陌生链接了<br>
+        </div>
+    </div>
+
+    <div class="system-tip">
+        <div class="tip-header">
+            <span>温馨提示</span>
+            <div class="close-btn">×</div>
+        </div>
+        <div class="tip-content">
+            <span class="warning-icon">⚠</span>
+            <span>系统检测到你点击了陌生链接<br>“防骗指数：0%”</span>
+        </div>
+    </div>
+
+    <script>
+        // 解决微信/手机端点击延迟问题
+        document.addEventListener('touchstart', function() {}, false);
+        
+        // 关闭提示框功能（兼容点击/触摸）
+        const closeBtn = document.querySelector('.close-btn');
+        const systemTip = document.querySelector('.system-tip');
+        
+        closeBtn.addEventListener('click', function() {
+            systemTip.style.display = 'none';
+        });
+        
+        // 兼容手机端触摸关闭
+        closeBtn.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            systemTip.style.display = 'none';
+        });
+
+        // 解决微信端动画卡顿：页面加载完成后再启动动画
+        window.onload = function() {
+            document.querySelector('.rotating-img').style.animation = 'rotate 10s linear infinite';
+        }
+    </script>
+</body>
+</html>
